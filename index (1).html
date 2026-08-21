@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SolarSouq — Solar power for your business. Zero rials down.</title>
+<meta name="description" content="SolarSouq installs, owns and maintains rooftop solar for Omani SMEs. No upfront cost — just one fixed monthly fee, lower than the grid.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B120F;
+    --bg-panel:#101A16;
+    --bg-panel-2:#0E1713;
+    --ink:#EFEAD9;
+    --ink-dim:#C9C7B6;
+    --muted:#8E9A90;
+    --gold:#E7A93D;
+    --gold-dim:#B98A32;
+    --teal:#35A38E;
+    --teal-dim:#25786A;
+    --line:rgba(239,234,217,0.10);
+    --line-strong:rgba(239,234,217,0.20);
+    --radius:2px;
+    --maxw:1180px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    font-size:16px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,h4{font-family:'Space Grotesk', sans-serif; font-weight:600; letter-spacing:-0.01em;}
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  a{color:inherit; text-decoration:none;}
+  img{max-width:100%; display:block;}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 32px;}
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--gold);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:18px;
+  }
+  .eyebrow::before{content:""; width:16px; height:1px; background:var(--gold);}
+  ::selection{background:var(--gold); color:#0B120F;}
+
+  /* ---------- Panel grid motif ---------- */
+  .cellgrid{
+    position:absolute; inset:0;
+    display:grid;
+    grid-template-columns:repeat(24, 1fr);
+    grid-template-rows:repeat(10, 1fr);
+    gap:3px;
+    opacity:0.5;
+    pointer-events:none;
+  }
+  .cellgrid span{
+    background:rgba(53,163,142,0.05);
+    border:1px solid rgba(239,234,217,0.04);
+  }
+  .cellgrid span.lit{ animation: cellpulse 3.6s ease-in-out infinite; }
+  @keyframes cellpulse{
+    0%,100%{background:rgba(53,163,142,0.05); border-color:rgba(239,234,217,0.04);}
+    50%{background:rgba(231,169,61,0.16); border-color:rgba(231,169,61,0.35);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .cellgrid span.lit{ animation:none; }
+    html{scroll-behavior:auto;}
+  }
+
+  /* ---------- Nav ---------- */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    background:rgba(11,18,15,0.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav{
+    max-width:var(--maxw); margin:0 auto; padding:18px 32px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .logo{
+    display:flex; align-items:center; gap:9px;
+    font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:19px;
+  }
+  .logo .dot{width:9px; height:9px; background:var(--gold); border-radius:1px; transform:rotate(45deg);}
+  .navlinks{display:flex; gap:36px; font-size:14px; color:var(--ink-dim);}
+  .navlinks a{position:relative; padding:4px 0;}
+  .navlinks a:hover{color:var(--ink);}
+  .navlinks a::after{
+    content:""; position:absolute; bottom:0; left:0; width:0; height:1px; background:var(--gold);
+    transition:width .25s ease;
+  }
+  .navlinks a:hover::after{width:100%;}
+  .navcta{display:flex; align-items:center; gap:18px;}
+  .btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    letter-spacing:0.02em;
+    padding:11px 20px;
+    border:1px solid var(--line-strong);
+    border-radius:var(--radius);
+    display:inline-flex; align-items:center; gap:8px;
+    transition:all .2s ease;
+    white-space:nowrap;
+  }
+  .btn-gold{background:var(--gold); color:#0B120F; border-color:var(--gold); font-weight:600;}
+  .btn-gold:hover{background:#f0ba57;}
+  .btn-ghost:hover{border-color:var(--ink); background:rgba(239,234,217,0.04);}
+  .menu-toggle{display:none; flex-direction:column; gap:5px; background:none; border:none; cursor:pointer; padding:6px;}
+  .menu-toggle span{width:22px; height:1.5px; background:var(--ink);}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;
+    min-height:100vh;
+    display:flex; align-items:center;
+    padding:140px 0 80px;
+    overflow:hidden;
+  }
+  .hero-inner{position:relative; z-index:2; max-width:760px;}
+  .hero h1{
+    font-size:clamp(38px, 6vw, 74px);
+    line-height:1.03;
+    margin-bottom:26px;
+  }
+  .hero h1 .accent{color:var(--gold); font-style:italic;}
+  .hero p.lead{
+    font-size:19px; color:var(--ink-dim); max-width:540px; margin-bottom:38px;
+  }
+  .hero-ctas{display:flex; gap:16px; flex-wrap:wrap; margin-bottom:64px;}
+  .btn-lg{padding:15px 26px; font-size:14px;}
+  .statstrip{
+    display:grid; grid-template-columns:repeat(4, auto); gap:44px;
+    border-top:1px solid var(--line); padding-top:28px; max-width:720px;
+  }
+  .statstrip .stat b{
+    display:block; font-family:'IBM Plex Mono', monospace; font-size:26px; color:var(--gold); font-weight:500;
+  }
+  .statstrip .stat span{font-size:12.5px; color:var(--muted); letter-spacing:.02em;}
+
+  /* ---------- Section base ---------- */
+  section{padding:120px 0; position:relative; border-bottom:1px solid var(--line);}
+  .section-head{max-width:640px; margin-bottom:64px;}
+  .section-head h2{font-size:clamp(28px,3.6vw,42px); line-height:1.12;}
+  .section-head p{color:var(--ink-dim); font-size:16.5px; margin-top:16px;}
+  .bg-panel{background:var(--bg-panel);}
+
+  /* ---------- Problem / model ---------- */
+  .model-grid{display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:start;}
+  .model-copy p{color:var(--ink-dim); margin-bottom:18px; font-size:16px;}
+  .compare{border:1px solid var(--line-strong); border-radius:var(--radius); overflow:hidden;}
+  .compare-row{display:flex; justify-content:space-between; padding:22px 24px; border-bottom:1px solid var(--line); font-size:14.5px;}
+  .compare-row:last-child{border-bottom:none;}
+  .compare-row.head{background:rgba(239,234,217,0.03); font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted);}
+  .compare-row .col{flex:1;}
+  .compare-row .col.mid{color:var(--muted); text-align:center;}
+  .compare-row .col.right{color:var(--teal); text-align:right; font-weight:500;}
+
+  /* ---------- Calculator (signature) ---------- */
+  .calc{
+    background:var(--bg-panel-2);
+    border:1px solid var(--line-strong);
+    border-radius:var(--radius);
+    padding:52px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:56px;
+    align-items:center;
+  }
+  .calc-control label{
+    display:block; font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:18px;
+  }
+  .calc-value{font-family:'IBM Plex Mono', monospace; font-size:44px; color:var(--gold); margin-bottom:22px;}
+  .calc-value span{font-size:20px; color:var(--muted);}
+  input[type="range"]{
+    -webkit-appearance:none; width:100%; height:2px; background:var(--line-strong); border-radius:2px; outline:none;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:18px; height:18px; background:var(--gold); border-radius:50%; cursor:pointer; border:3px solid var(--bg-panel-2);
+  }
+  input[type="range"]::-moz-range-thumb{
+    width:18px; height:18px; background:var(--gold); border-radius:50%; cursor:pointer; border:3px solid var(--bg-panel-2);
+  }
+  .calc-hint{font-size:12.5px; color:var(--muted); margin-top:14px;}
+  .calc-output{display:flex; flex-direction:column; gap:0;}
+  .co-row{display:flex; justify-content:space-between; align-items:baseline; padding:16px 0; border-bottom:1px solid var(--line);}
+  .co-row .k{font-size:13.5px; color:var(--ink-dim);}
+  .co-row .v{font-family:'IBM Plex Mono', monospace; font-size:19px;}
+  .co-row.total .v{color:var(--teal); font-size:24px; font-weight:500;}
+  .bars{display:flex; align-items:flex-end; gap:10px; height:70px; margin-top:20px;}
+  .bar{flex:1; background:var(--line-strong); border-radius:2px 2px 0 0; position:relative;}
+  .bar.grid-bar{background:rgba(239,234,217,0.18);}
+  .bar.solar-bar{background:var(--teal); transition:height .4s ease;}
+  .bar-label{position:absolute; bottom:-24px; left:0; right:0; text-align:center; font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--muted); letter-spacing:.06em; text-transform:uppercase;}
+
+  /* ---------- Process ---------- */
+  .process-list{display:flex; flex-direction:column;}
+  .proc-item{
+    display:grid; grid-template-columns:90px 1fr; gap:32px;
+    padding:34px 0; border-top:1px solid var(--line);
+  }
+  .proc-item:last-child{border-bottom:1px solid var(--line);}
+  .proc-num{font-family:'IBM Plex Mono', monospace; color:var(--gold); font-size:15px; padding-top:3px;}
+  .proc-body h4{font-size:19px; margin-bottom:8px;}
+  .proc-body p{color:var(--ink-dim); font-size:15px; max-width:640px;}
+
+  /* ---------- Sectors ---------- */
+  .sector-grid{display:grid; grid-template-columns:repeat(4, 1fr); gap:1px; background:var(--line);}
+  .sector-card{background:var(--bg); padding:36px 28px; min-height:200px; display:flex; flex-direction:column; justify-content:space-between;}
+  .sector-card h4{font-size:18px; margin-bottom:10px;}
+  .sector-card p{font-size:13.5px; color:var(--muted);}
+  .sector-tag{font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--teal); letter-spacing:.06em; text-transform:uppercase;}
+
+  /* ---------- Advantage / competitor table ---------- */
+  .adv-grid{display:grid; grid-template-columns:1.1fr 1fr; gap:64px; align-items:center;}
+  .adv-list{display:flex; flex-direction:column; gap:26px;}
+  .adv-item{display:flex; gap:18px;}
+  .adv-item .mark{width:22px; height:22px; border:1px solid var(--teal); border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; color:var(--teal); font-size:12px; margin-top:2px;}
+  .adv-item h4{font-size:16.5px; margin-bottom:6px;}
+  .adv-item p{font-size:14.5px; color:var(--ink-dim);}
+  table.ctable{width:100%; border-collapse:collapse; font-size:14px;}
+  table.ctable th{
+    text-align:left; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:400;
+    padding:0 0 16px; border-bottom:1px solid var(--line-strong);
+  }
+  table.ctable td{padding:16px 0; border-bottom:1px solid var(--line); vertical-align:top; color:var(--ink-dim);}
+  table.ctable td:first-child{color:var(--ink); font-weight:500;}
+  table.ctable tr.us td{color:var(--gold);}
+  table.ctable tr.us td:first-child{color:var(--gold); font-weight:600;}
+
+  /* ---------- KPI / financials ---------- */
+  .kpi-grid{display:grid; grid-template-columns:repeat(5, 1fr); gap:1px; background:var(--line); margin-bottom:70px;}
+  .kpi-card{background:var(--bg-panel); padding:32px 24px;}
+  .kpi-card b{display:block; font-family:'IBM Plex Mono', monospace; font-size:30px; color:var(--gold); font-weight:500; margin-bottom:8px;}
+  .kpi-card span{font-size:12.5px; color:var(--muted);}
+  .chart-wrap{border:1px solid var(--line-strong); padding:44px; border-radius:var(--radius);}
+  .chart-title{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:36px;}
+  .chart-title h4{font-size:15px; color:var(--ink-dim); font-weight:500;}
+  .chart-title span{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted);}
+  .rev-chart{display:flex; align-items:flex-end; gap:60px; height:180px; padding:0 20px;}
+  .rev-col{flex:1; display:flex; flex-direction:column; align-items:center; gap:12px; height:100%; justify-content:flex-end;}
+  .rev-col .fill{width:100%; max-width:64px; background:linear-gradient(180deg, var(--gold), var(--teal)); border-radius:2px 2px 0 0;}
+  .rev-col .amt{font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--ink-dim);}
+  .rev-col .yr{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--muted); letter-spacing:.06em;}
+
+  /* ---------- Team ---------- */
+  .team-grid{display:grid; grid-template-columns:repeat(5, 1fr); gap:1px; background:var(--line);}
+  .team-card{background:var(--bg); padding:30px 22px;}
+  .avatar{
+    width:48px; height:48px; border-radius:50%;
+    background:linear-gradient(135deg, var(--teal-dim), var(--gold-dim));
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:16px; color:var(--bg);
+    margin-bottom:18px;
+  }
+  .team-card h4{font-size:15.5px; margin-bottom:4px;}
+  .team-card p{font-size:12.5px; color:var(--gold); margin-bottom:12px; font-family:'IBM Plex Mono',monospace; letter-spacing:.02em;}
+  .team-card .bio{font-size:13px; color:var(--muted); line-height:1.55;}
+
+  /* ---------- Vision strip ---------- */
+  .vision-strip{
+    background:var(--bg-panel);
+    padding:90px 0;
+    text-align:center;
+  }
+  .vision-strip .eyebrow{justify-content:center;}
+  .vision-strip h3{font-size:clamp(24px,3.2vw,34px); max-width:800px; margin:0 auto; line-height:1.35; font-weight:500;}
+  .vision-strip h3 em{font-style:italic; color:var(--gold);}
+
+  /* ---------- CTA / contact ---------- */
+  .cta-grid{display:grid; grid-template-columns:1fr 1fr; gap:70px;}
+  .cta-copy h2{font-size:clamp(28px,3.6vw,42px); margin-bottom:20px;}
+  .cta-copy p{color:var(--ink-dim); font-size:16px; margin-bottom:32px; max-width:420px;}
+  .contact-list{display:flex; flex-direction:column; gap:14px; font-size:14.5px;}
+  .contact-list .k{color:var(--muted); font-family:'IBM Plex Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:.08em; margin-bottom:2px;}
+  form.leadform{display:flex; flex-direction:column; gap:18px;}
+  .field label{display:block; font-size:12px; font-family:'IBM Plex Mono',monospace; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; margin-bottom:8px;}
+  .field input, .field select{
+    width:100%; background:var(--bg-panel-2); border:1px solid var(--line-strong); border-radius:var(--radius);
+    padding:13px 14px; color:var(--ink); font-family:'Inter',sans-serif; font-size:14.5px;
+  }
+  .field input:focus, .field select:focus{outline:none; border-color:var(--gold);}
+  .field-row{display:grid; grid-template-columns:1fr 1fr; gap:18px;}
+  .form-note{font-size:12px; color:var(--muted); margin-top:4px;}
+  button.submit{
+    margin-top:6px; cursor:pointer; font-family:'IBM Plex Mono',monospace; font-size:13.5px; font-weight:600;
+    background:var(--gold); color:#0B120F; border:none; padding:15px 20px; border-radius:var(--radius);
+    transition:background .2s ease;
+  }
+  button.submit:hover{background:#f0ba57;}
+  .form-success{display:none; padding:16px; border:1px solid var(--teal); color:var(--teal); font-size:13.5px; border-radius:var(--radius); margin-top:6px;}
+
+  /* ---------- Footer ---------- */
+  footer{padding:50px 0; border-bottom:none;}
+  .foot-row{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;}
+  .foot-row p{font-size:12.5px; color:var(--muted);}
+  .foot-links{display:flex; gap:26px; font-size:12.5px; color:var(--muted);}
+
+  /* ---------- Reveal on scroll ---------- */
+  .reveal{opacity:0; transform:translateY(22px); transition:opacity .7s ease, transform .7s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:980px){
+    .navlinks{display:none;}
+    .menu-toggle{display:flex;}
+    .model-grid, .adv-grid, .cta-grid{grid-template-columns:1fr; gap:44px;}
+    .calc{grid-template-columns:1fr; padding:32px;}
+    .sector-grid{grid-template-columns:repeat(2,1fr);}
+    .kpi-grid{grid-template-columns:repeat(2,1fr);}
+    .team-grid{grid-template-columns:repeat(2,1fr);}
+    .rev-chart{gap:24px;}
+    .statstrip{grid-template-columns:repeat(2,1fr); row-gap:24px;}
+    .field-row{grid-template-columns:1fr;}
+  }
+  @media (max-width:560px){
+    .wrap{padding:0 20px;}
+    section{padding:80px 0;}
+    .sector-grid, .kpi-grid, .team-grid{grid-template-columns:1fr;}
+    .hero{padding-top:120px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="wrap">
+    <div class="logo"><span class="dot"></span>SolarSouq</div>
+    <div class="navlinks">
+      <a href="#model">Model</a>
+      <a href="#calculator">Savings</a>
+      <a href="#process">How it works</a>
+      <a href="#sectors">Sectors</a>
+      <a href="#numbers">Numbers</a>
+      <a href="#team">Team</a>
+    </div>
+    <div class="navcta">
+      <a class="btn btn-gold" href="#contact">Get a free estimate</a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+</header>
+
+<!-- mobile menu -->
+<div id="mobileMenu" style="display:none; position:fixed; inset:0; z-index:99; background:#0B120F; padding:110px 32px 32px; flex-direction:column; gap:28px; font-family:'Space Grotesk',sans-serif; font-size:22px;">
+  <a href="#model">Model</a>
+  <a href="#calculator">Savings</a>
+  <a href="#process">How it works</a>
+  <a href="#sectors">Sectors</a>
+  <a href="#numbers">Numbers</a>
+  <a href="#team">Team</a>
+  <a href="#contact" style="color:var(--gold);">Get a free estimate →</a>
+</div>
+
+<!-- ================= HERO ================= -->
+<section class="hero" style="border-bottom:1px solid var(--line);">
+  <div class="cellgrid" id="heroGrid"></div>
+  <div class="wrap hero-inner">
+    <div class="eyebrow">Rooftop solar-as-a-service · Oman</div>
+    <h1>Your roof already <br>gets sun. Now let it<br><span class="accent">pay your power bill.</span></h1>
+    <p class="lead">SolarSouq designs, installs, owns and maintains rooftop solar for Omani SMEs — for one fixed monthly fee, lower than what you pay the grid today. No panels to buy. No capital outlay. No maintenance calls to make.</p>
+    <div class="hero-ctas">
+      <a href="#calculator" class="btn btn-gold btn-lg">See your estimated savings</a>
+      <a href="#model" class="btn btn-ghost btn-lg">How the model works</a>
+    </div>
+    <div class="statstrip">
+      <div class="stat"><b>OMR 0</b><span>Upfront cost to you</span></div>
+      <div class="stat"><b>~25%</b><span>Avg. cost reduction</span></div>
+      <div class="stat"><b>&lt;24h</b><span>Maintenance response</span></div>
+      <div class="stat"><b>5 MW</b><span>5-year capacity target</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MODEL ================= -->
+<section id="model">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">The model</div>
+      <h2>You don't buy a solar system.<br>You subscribe to cheaper power.</h2>
+    </div>
+    <div class="model-grid">
+      <div class="model-copy reveal">
+        <p>A rooftop system big enough for a manufacturing or cold-storage SME in Oman typically costs <strong style="color:var(--ink);">OMR 15,000–40,000</strong> to buy outright — the single biggest reason most SMEs stay on the grid despite obvious long-term savings.</p>
+        <p>SolarSouq removes that barrier entirely. We finance, design, install, insure and maintain the system on your roof. You keep your building, your operations, and your existing electricity connection as backup — you simply pay us a fixed monthly fee that's calibrated to sit below your historical bill.</p>
+        <p>We only succeed when your bill goes down. That's not a slogan — it's the entire structure of the contract.</p>
+      </div>
+      <div class="compare reveal">
+        <div class="compare-row head"><div class="col">Ownership model</div><div class="col mid">Buy outright</div><div class="col right">SolarSouq</div></div>
+        <div class="compare-row"><div class="col">Upfront cost</div><div class="col mid">OMR 15k–40k</div><div class="col right">OMR 0</div></div>
+        <div class="compare-row"><div class="col">Installation & design</div><div class="col mid">Client arranges</div><div class="col right">Included</div></div>
+        <div class="compare-row"><div class="col">Maintenance & insurance</div><div class="col mid">Client's responsibility</div><div class="col right">Included</div></div>
+        <div class="compare-row"><div class="col">Monthly cost vs grid</div><div class="col mid">Grid rate continues</div><div class="col right">Fixed, below grid</div></div>
+        <div class="compare-row"><div class="col">Maintenance response</div><div class="col mid">Varies</div><div class="col right">Under 24h</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CALCULATOR ================= -->
+<section id="calculator" class="bg-panel">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Estimate your savings</div>
+      <h2>Slide to your current monthly electricity bill.</h2>
+      <p>This is an indicative estimate based on our average client savings of ~25%. Your actual monthly fee is fixed after a free site survey.</p>
+    </div>
+    <div class="calc reveal">
+      <div class="calc-control">
+        <label for="billRange">Current monthly electricity bill (OMR)</label>
+        <div class="calc-value"><span id="billOut">800</span> <span>OMR / month</span></div>
+        <input type="range" id="billRange" min="200" max="3000" step="50" value="800">
+        <p class="calc-hint">Typical range for manufacturing, logistics, cold-storage and light-industry SMEs in Rusayl, Sohar and Salalah.</p>
+      </div>
+      <div class="calc-output">
+        <div class="co-row"><span class="k">Grid bill (today)</span><span class="v" id="outGrid">800 OMR</span></div>
+        <div class="co-row"><span class="k">SolarSouq monthly fee</span><span class="v" id="outFee">600 OMR</span></div>
+        <div class="co-row total"><span class="k">Monthly savings</span><span class="v" id="outSaving">200 OMR</span></div>
+        <div class="co-row"><span class="k">Estimated annual savings</span><span class="v" id="outAnnual">2,400 OMR</span></div>
+        <div class="bars">
+          <div class="bar grid-bar" style="height:100%;"><span class="bar-label">Grid</span></div>
+          <div class="bar solar-bar" id="solarBar" style="height:75%;"><span class="bar-label">SolarSouq</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROCESS ================= -->
+<section id="process">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">End-to-end process</div>
+      <h2>From first call to monitored, maintained power — seven steps.</h2>
+    </div>
+    <div class="process-list reveal">
+      <div class="proc-item">
+        <div class="proc-num">01</div>
+        <div class="proc-body"><h4>Customer identification</h4><p>We assess your energy use, operating hours and available roof space, and walk you through how the service works.</p></div>
+      </div>
+      <div class="proc-item">
+        <div class="proc-num">02</div>
+        <div class="proc-body"><h4>Site survey</h4><p>An engineer assesses roof area, structure, shading and electrical setup, and reviews your bills to size the system and estimate savings.</p></div>
+      </div>
+      <div class="proc-item">
+        <div class="proc-num">03</div>
+        <div class="proc-body"><h4>Design & financial offer</h4><p>We size the PV array and inverter and prepare a commercial proposal with projected savings, service terms and your final monthly fee.</p></div>
+      </div>
+      <div class="proc-item">
+        <div class="proc-num">04</div>
+        <div class="proc-body"><h4>Contract & approvals</h4><p>A formal service contract covers ownership, site access, maintenance, insurance and duration, alongside required technical approvals.</p></div>
+      </div>
+      <div class="proc-item">
+        <div class="proc-num">05</div>
+        <div class="proc-body"><h4>Procurement</h4><p>Equipment is sourced from qualified suppliers chosen for quality, warranty and support, with a backup supplier held to reduce shortage risk.</p></div>
+      </div>
+      <div class="proc-item">
+        <div class="proc-num">06</div>
+        <div class="proc-body"><h4>Installation & testing</h4><p>Our technicians install modules, inverter, mounting and protection devices, then test and commission for safety and remote monitoring.</p></div>
+      </div>
+      <div class="proc-item">
+        <div class="proc-num">07</div>
+        <div class="proc-body"><h4>Monitoring & maintenance</h4><p>We track system output remotely, run preventive maintenance, and send monthly reports on availability, output and emissions avoided.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SECTORS ================= -->
+<section id="sectors" class="bg-panel">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Who we serve</div>
+      <h2>Built for SMEs that carry a heavy electricity load.</h2>
+      <p>Operating from Muscat, targeting energy-intensive SMEs across Oman's key industrial and free-zone clusters.</p>
+    </div>
+  </div>
+  <div class="sector-grid reveal">
+    <div class="sector-card">
+      <div><span class="sector-tag">Sector</span><h4>Manufacturing</h4><p>High continuous load, long operating hours, strong rooftop area-to-consumption ratio.</p></div>
+    </div>
+    <div class="sector-card">
+      <div><span class="sector-tag">Sector</span><h4>Logistics</h4><p>Warehousing and distribution facilities with large flat roofs suited to array sizing.</p></div>
+    </div>
+    <div class="sector-card">
+      <div><span class="sector-tag">Sector</span><h4>Cold storage</h4><p>Refrigeration-driven demand makes daytime solar generation especially high-value.</p></div>
+    </div>
+    <div class="sector-card">
+      <div><span class="sector-tag">Sector</span><h4>Light industry</h4><p>Workshops and processing SMEs looking to convert a fixed cost into a lower, predictable one.</p></div>
+    </div>
+    <div class="sector-card">
+      <div><span class="sector-tag">Zone</span><h4>Rusayl</h4><p>Home base — Muscat's principal industrial estate.</p></div>
+    </div>
+    <div class="sector-card">
+      <div><span class="sector-tag">Zone</span><h4>Sohar Freezone</h4><p>Priority Year 1–2 expansion cluster.</p></div>
+    </div>
+    <div class="sector-card">
+      <div><span class="sector-tag">Zone</span><h4>Salalah Freezone</h4><p>Five-year expansion target alongside Sohar.</p></div>
+    </div>
+    <div class="sector-card">
+      <div><span class="sector-tag">Zone</span><h4>Duqm Freezone</h4><p>Longer-term target as SolarSouq's footprint grows south.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ADVANTAGE ================= -->
+<section id="advantage">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Why SolarSouq</div>
+      <h2>The zero-upfront model is hard to copy quickly.</h2>
+    </div>
+    <div class="adv-grid">
+      <div class="adv-list reveal">
+        <div class="adv-item"><div class="mark">✓</div><div><h4>No capital outlay, ever</h4><p>Financing, installation, insurance and maintenance are bundled into one fee — savings start from day one, not after payback.</p></div></div>
+        <div class="adv-item"><div class="mark">✓</div><div><h4>Skin in the game</h4><p>Because we own and maintain every system, our incentives are aligned with your uptime and your savings — not a one-off sale.</p></div></div>
+        <div class="adv-item"><div class="mark">✓</div><div><h4>Capital-intensive to replicate</h4><p>Matching this offer requires significant capital reserves, which makes it difficult for asset-light competitors to copy quickly.</p></div></div>
+        <div class="adv-item"><div class="mark">✓</div><div><h4>Aligned with Vision 2040</h4><p>Every installation supports Oman's green-economy agenda while easing the financial burden on SMEs directly.</p></div></div>
+      </div>
+      <div class="reveal">
+        <table class="ctable">
+          <thead><tr><th>Provider</th><th>Model</th><th>Locations</th><th>Strength</th></tr></thead>
+          <tbody>
+            <tr class="us"><td>SolarSouq</td><td>Zero-upfront solar-as-a-service</td><td>Muscat → Sohar, Salalah</td><td>No capital outlay for clients</td></tr>
+            <tr><td>Amjaad Energy Services</td><td>Grid-tied EPC, purchased outright</td><td>Muscat, Sohar</td><td>Brand recognition, experienced crews</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= NUMBERS ================= -->
+<section id="numbers" class="bg-panel">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">The numbers</div>
+      <h2>Year 1 targets and the growth curve behind them.</h2>
+    </div>
+    <div class="kpi-grid reveal">
+      <div class="kpi-card"><b>40</b><span>SME contracts, Year 1</span></div>
+      <div class="kpi-card"><b>OMR 48k</b><span>Year 1 revenue target</span></div>
+      <div class="kpi-card"><b>24%</b><span>Projected ROI</span></div>
+      <div class="kpi-card"><b>3.2 yrs</b><span>Estimated payback period</span></div>
+      <div class="kpi-card"><b>&gt;90%</b><span>Client retention by Year 2</span></div>
+    </div>
+    <div class="chart-wrap reveal">
+      <div class="chart-title"><h4>Projected revenue growth</h4><span class="mono">OMR, Years 1–3</span></div>
+      <div class="rev-chart">
+        <div class="rev-col"><span class="amt mono">48,000</span><div class="fill" style="height:36%;"></div><span class="yr">YEAR 1</span></div>
+        <div class="rev-col"><span class="amt mono">84,000</span><div class="fill" style="height:64%;"></div><span class="yr">YEAR 2</span></div>
+        <div class="rev-col"><span class="amt mono">132,000</span><div class="fill" style="height:100%;"></div><span class="yr">YEAR 3</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TEAM ================= -->
+<section id="team">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Founding team</div>
+      <h2>Five founders, one MEC cohort.</h2>
+      <p>SolarSouq was developed by a founding team from Middle East College, each leading a distinct part of the venture's business plan.</p>
+    </div>
+  </div>
+  <div class="team-grid reveal">
+    <div class="team-card"><div class="avatar">EQ</div><h4>Elyas Al-Quwatie</h4><p>Founder &amp; Vision</p><p class="bio">Executive summary, vision, mission and competitive positioning.</p></div>
+    <div class="team-card"><div class="avatar">HA</div><h4>Humaid Al-Amri</h4><p>Marketing Lead</p><p class="bio">Marketing plan, 4Ps and go-to-market strategy.</p></div>
+    <div class="team-card"><div class="avatar">AD</div><h4>Adam Al-Darai</h4><p>Strategy</p><p class="bio">Business goals, objectives and SWOT analysis.</p></div>
+    <div class="team-card"><div class="avatar">AK</div><h4>Abdullah Al-Khamisani</h4><p>Finance Lead</p><p class="bio">Financial projections — income, balance sheet, cash flow.</p></div>
+    <div class="team-card"><div class="avatar">WM</div><h4>Wahb Al-Mahrezi</h4><p>Operations</p><p class="bio">Operations plan, HR structure and organisational design.</p></div>
+  </div>
+</section>
+
+<!-- ================= VISION STRIP ================= -->
+<section class="vision-strip" style="border-bottom:1px solid var(--line);">
+  <div class="wrap reveal">
+    <div class="eyebrow">Long-term vision</div>
+    <h3>To become the leading distributed solar-as-a-service provider for Omani SMEs — <em>5 MW installed</em>, three cities, one fixed idea: you shouldn't have to pay upfront for cheaper power.</h3>
+  </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section id="contact">
+  <div class="wrap">
+    <div class="cta-grid">
+      <div class="cta-copy reveal">
+        <div class="eyebrow">Get started</div>
+        <h2>Ready to see what your roof is worth?</h2>
+        <p>Leave your details and we'll schedule a free, no-obligation site survey and savings estimate for your SME.</p>
+        <div class="contact-list">
+          <div><div class="k">Office</div>Rusayl, Muscat, Sultanate of Oman</div>
+          <div><div class="k">Email</div>hello@solarsouq.om</div>
+          <div><div class="k">Phone</div>+968 9422 9115</div>
+        </div>
+      </div>
+      <div class="reveal">
+        <form class="leadform" id="leadForm">
+          <div class="field-row">
+            <div class="field"><label>Full name</label><input type="text" required placeholder="Your name"></div>
+            <div class="field"><label>Company</label><input type="text" required placeholder="Company name"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Email</label><input type="email" required placeholder="you@company.com"></div>
+            <div class="field"><label>Phone</label><input type="tel" required placeholder="+968 ..."></div>
+          </div>
+          <div class="field">
+            <label>Sector</label>
+            <select required>
+              <option value="">Select your sector</option>
+              <option>Manufacturing</option>
+              <option>Logistics</option>
+              <option>Cold storage</option>
+              <option>Light industry</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <button type="submit" class="submit">Request a free site survey →</button>
+          <p class="form-note">This is a demonstration site built for an academic business plan (MEC · ELCT20002.2). No data is stored or transmitted.</p>
+          <div class="form-success" id="formSuccess">Thanks — this is a demo form. In a live deployment, your request would now be routed to our sales team.</div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-row">
+    <div class="logo" style="font-size:15px;"><span class="dot" style="width:7px;height:7px;"></span>SolarSouq</div>
+    <p>© 2027 SolarSouq · Rusayl, Muscat, Oman · Solar-as-a-service for Omani SMEs</p>
+    <div class="foot-links"><span>Academic project · MEC ELCT20002.2</span></div>
+  </div>
+</footer>
+
+<script>
+  // Mobile menu
+  const menuToggle = document.getElementById('menuToggle');
+  const mobileMenu = document.getElementById('mobileMenu');
+  menuToggle.addEventListener('click', () => {
+    const open = mobileMenu.style.display === 'flex';
+    mobileMenu.style.display = open ? 'none' : 'flex';
+  });
+  mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.style.display = 'none'));
+
+  // Hero panel-grid: build cells and randomly light a subset
+  const heroGrid = document.getElementById('heroGrid');
+  const COLS = 24, ROWS = 10;
+  for (let i = 0; i < COLS * ROWS; i++) {
+    const cell = document.createElement('span');
+    if (Math.random() < 0.14) {
+      cell.classList.add('lit');
+      cell.style.animationDelay = (Math.random() * 3.6).toFixed(2) + 's';
+    }
+    heroGrid.appendChild(cell);
+  }
+
+  // Savings calculator
+  const billRange = document.getElementById('billRange');
+  const billOut = document.getElementById('billOut');
+  const outGrid = document.getElementById('outGrid');
+  const outFee = document.getElementById('outFee');
+  const outSaving = document.getElementById('outSaving');
+  const outAnnual = document.getElementById('outAnnual');
+  const solarBar = document.getElementById('solarBar');
+  const SAVINGS_RATE = 0.25;
+
+  function fmt(n){ return n.toLocaleString('en-US'); }
+
+  function updateCalc(){
+    const bill = parseInt(billRange.value, 10);
+    const fee = Math.round(bill * (1 - SAVINGS_RATE));
+    const saving = bill - fee;
+    billOut.textContent = fmt(bill);
+    outGrid.textContent = fmt(bill) + ' OMR';
+    outFee.textContent = fmt(fee) + ' OMR';
+    outSaving.textContent = fmt(saving) + ' OMR';
+    outAnnual.textContent = fmt(saving * 12) + ' OMR';
+    solarBar.style.height = ((fee / bill) * 100).toFixed(0) + '%';
+  }
+  billRange.addEventListener('input', updateCalc);
+  updateCalc();
+
+  // Lead form demo submit
+  const leadForm = document.getElementById('leadForm');
+  const formSuccess = document.getElementById('formSuccess');
+  leadForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    formSuccess.style.display = 'block';
+    leadForm.querySelector('button').textContent = 'Request received ✓';
+  });
+
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting){ entry.target.classList.add('in'); io.unobserve(entry.target); }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => io.observe(el));
+
+  // Nav background on scroll (subtle)
+  const header = document.querySelector('header');
+  window.addEventListener('scroll', () => {
+    header.style.borderBottomColor = window.scrollY > 30 ? 'var(--line-strong)' : 'var(--line)';
+  });
+</script>
+
+</body>
+</html>
