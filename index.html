@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SolarSouq — Solar power for your business. Zero rials down.</title>
 <meta name="description" content="SolarSouq installs, owns and maintains rooftop solar for Omani SMEs. No upfront cost — just one fixed monthly fee, lower than the grid.">
+<link rel="icon" type="image/png" href="data:image/png;base64,__LOGO_ICON__">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -24,6 +25,8 @@
     --line-strong:rgba(239,234,217,0.20);
     --radius:2px;
     --maxw:1180px;
+    --ease:cubic-bezier(.16,.84,.32,1);
+    --ease-soft:cubic-bezier(.22,.61,.36,1);
   }
   *{box-sizing:border-box; margin:0; padding:0;}
   html{scroll-behavior:smooth;}
@@ -36,6 +39,7 @@
     -webkit-font-smoothing:antialiased;
     overflow-x:hidden;
   }
+  body.lock{overflow:hidden; height:100vh;}
   h1,h2,h3,h4{font-family:'Space Grotesk', sans-serif; font-weight:600; letter-spacing:-0.01em;}
   .mono{font-family:'IBM Plex Mono', monospace;}
   a{color:inherit; text-decoration:none;}
@@ -55,15 +59,71 @@
   .eyebrow::before{content:""; width:16px; height:1px; background:var(--gold);}
   ::selection{background:var(--gold); color:#0B120F;}
 
+  /* ---------- Preloader ---------- */
+  #preloader{
+    position:fixed; inset:0; z-index:1000;
+    background:var(--bg);
+    display:flex; align-items:center; justify-content:center; flex-direction:column;
+    gap:22px;
+    transition:opacity .6s var(--ease), visibility .6s var(--ease);
+  }
+  #preloader.hide{opacity:0; visibility:hidden; pointer-events:none;}
+  #preloader .pl-logo{
+    width:180px; opacity:0; transform:scale(.88) translateY(6px);
+    animation:plIn 1s var(--ease) .15s forwards;
+  }
+  #preloader .pl-bar{
+    width:180px; height:1px; background:var(--line-strong); position:relative; overflow:hidden;
+    opacity:0; animation:plFade .4s ease .5s forwards;
+  }
+  #preloader .pl-bar::after{
+    content:""; position:absolute; left:0; top:0; bottom:0; width:0%;
+    background:linear-gradient(90deg, var(--teal), var(--gold));
+    animation:plLoad 1.05s var(--ease) .55s forwards;
+  }
+  #preloader .pl-label{
+    font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted);
+    opacity:0; animation:plFade .4s ease .5s forwards;
+  }
+  @keyframes plIn{ to{opacity:1; transform:scale(1) translateY(0);} }
+  @keyframes plFade{ to{opacity:1;} }
+  @keyframes plLoad{ to{width:100%;} }
+
+  /* ---------- Scroll progress ---------- */
+  #scrollProgress{
+    position:fixed; top:0; left:0; height:2px; width:0%;
+    background:linear-gradient(90deg, var(--teal), var(--gold));
+    z-index:200; transition:width .08s linear;
+  }
+
+  /* ---------- Custom cursor (desktop only) ---------- */
+  #cursorDot, #cursorRing{
+    position:fixed; top:0; left:0; pointer-events:none; z-index:300;
+    border-radius:50%; transform:translate(-50%,-50%);
+    transition:opacity .2s ease;
+  }
+  #cursorDot{width:5px; height:5px; background:var(--gold); opacity:0;}
+  #cursorRing{
+    width:34px; height:34px; border:1px solid rgba(231,169,61,0.55);
+    transition:width .25s var(--ease), height .25s var(--ease), border-color .25s ease, opacity .2s ease, transform .05s linear;
+    opacity:0;
+  }
+  #cursorRing.active{width:54px; height:54px; border-color:rgba(53,163,142,0.7); background:rgba(53,163,142,0.06);}
+  @media (hover:none), (pointer:coarse){
+    #cursorDot, #cursorRing{display:none;}
+  }
+
   /* ---------- Panel grid motif ---------- */
   .cellgrid{
-    position:absolute; inset:0;
+    position:absolute; inset:-20px;
     display:grid;
     grid-template-columns:repeat(24, 1fr);
     grid-template-rows:repeat(10, 1fr);
     gap:3px;
     opacity:0.5;
     pointer-events:none;
+    transition:transform .3s var(--ease-soft);
+    will-change:transform;
   }
   .cellgrid span{
     background:rgba(53,163,142,0.05);
@@ -74,9 +134,17 @@
     0%,100%{background:rgba(53,163,142,0.05); border-color:rgba(239,234,217,0.04);}
     50%{background:rgba(231,169,61,0.16); border-color:rgba(231,169,61,0.35);}
   }
+  .hero-spotlight{
+    position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(560px circle at var(--mx,50%) var(--my,20%), rgba(231,169,61,0.10), transparent 68%);
+    transition:background .12s ease-out;
+  }
   @media (prefers-reduced-motion: reduce){
     .cellgrid span.lit{ animation:none; }
     html{scroll-behavior:auto;}
+    #preloader{transition:none;}
+    #preloader .pl-logo, #preloader .pl-bar, #preloader .pl-label{animation:none; opacity:1; transform:none;}
+    #preloader .pl-bar::after{animation:none; width:100%;}
   }
 
   /* ---------- Nav ---------- */
@@ -85,24 +153,28 @@
     background:rgba(11,18,15,0.86);
     backdrop-filter:blur(10px);
     border-bottom:1px solid var(--line);
+    transition:border-color .3s ease, background .3s ease;
   }
   nav{
-    max-width:var(--maxw); margin:0 auto; padding:18px 32px;
+    max-width:var(--maxw); margin:0 auto; padding:16px 32px;
     display:flex; align-items:center; justify-content:space-between;
   }
   .logo{
-    display:flex; align-items:center; gap:9px;
+    display:flex; align-items:center; gap:10px;
     font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:19px;
   }
-  .logo .dot{width:9px; height:9px; background:var(--gold); border-radius:1px; transform:rotate(45deg);}
+  .logo img{width:30px; height:30px; object-fit:contain; transition:transform .35s var(--ease);}
+  .logo:hover img{transform:rotate(-8deg) scale(1.06);}
   .navlinks{display:flex; gap:36px; font-size:14px; color:var(--ink-dim);}
-  .navlinks a{position:relative; padding:4px 0;}
+  .navlinks a{position:relative; padding:4px 0; transition:color .25s ease;}
   .navlinks a:hover{color:var(--ink);}
   .navlinks a::after{
     content:""; position:absolute; bottom:0; left:0; width:0; height:1px; background:var(--gold);
-    transition:width .25s ease;
+    transition:width .3s var(--ease);
   }
   .navlinks a:hover::after{width:100%;}
+  .navlinks a.active{color:var(--gold);}
+  .navlinks a.active::after{width:100%;}
   .navcta{display:flex; align-items:center; gap:18px;}
   .btn{
     font-family:'IBM Plex Mono', monospace;
@@ -112,14 +184,24 @@
     border:1px solid var(--line-strong);
     border-radius:var(--radius);
     display:inline-flex; align-items:center; gap:8px;
-    transition:all .2s ease;
+    transition:transform .35s var(--ease), border-color .25s ease, background .25s ease, box-shadow .35s ease;
     white-space:nowrap;
+    position:relative;
+    overflow:hidden;
+    isolation:isolate;
   }
+  .btn::before{
+    content:""; position:absolute; inset:0; z-index:-1;
+    background:linear-gradient(115deg, transparent 20%, rgba(255,255,255,0.35) 45%, transparent 70%);
+    transform:translateX(-120%);
+    transition:transform .7s var(--ease);
+  }
+  .btn:hover::before{transform:translateX(120%);}
   .btn-gold{background:var(--gold); color:#0B120F; border-color:var(--gold); font-weight:600;}
-  .btn-gold:hover{background:#f0ba57;}
+  .btn-gold:hover{background:#f0ba57; box-shadow:0 10px 30px -12px rgba(231,169,61,0.55);}
   .btn-ghost:hover{border-color:var(--ink); background:rgba(239,234,217,0.04);}
   .menu-toggle{display:none; flex-direction:column; gap:5px; background:none; border:none; cursor:pointer; padding:6px;}
-  .menu-toggle span{width:22px; height:1.5px; background:var(--ink);}
+  .menu-toggle span{width:22px; height:1.5px; background:var(--ink); transition:transform .3s ease, opacity .3s ease;}
 
   /* ---------- Hero ---------- */
   .hero{
@@ -129,21 +211,40 @@
     padding:140px 0 80px;
     overflow:hidden;
   }
-  .hero-inner{position:relative; z-index:2; max-width:760px;}
+  .hero-inner{position:relative; z-index:2; max-width:760px; transition:transform .2s var(--ease-soft);}
   .hero h1{
     font-size:clamp(38px, 6vw, 74px);
     line-height:1.03;
     margin-bottom:26px;
+    overflow:hidden;
   }
+  .hero h1 .line{display:block; overflow:hidden;}
+  .hero h1 .line span{
+    display:inline-block; transform:translateY(110%);
+    animation:lineUp .9s var(--ease) forwards;
+  }
+  .hero h1 .line:nth-child(1) span{animation-delay:.55s;}
+  .hero h1 .line:nth-child(2) span{animation-delay:.68s;}
+  .hero h1 .line:nth-child(3) span{animation-delay:.81s;}
+  @keyframes lineUp{ to{transform:translateY(0);} }
   .hero h1 .accent{color:var(--gold); font-style:italic;}
   .hero p.lead{
     font-size:19px; color:var(--ink-dim); max-width:540px; margin-bottom:38px;
+    opacity:0; transform:translateY(14px);
+    animation:fadeUp .8s var(--ease) .95s forwards;
   }
-  .hero-ctas{display:flex; gap:16px; flex-wrap:wrap; margin-bottom:64px;}
+  .hero-ctas{
+    display:flex; gap:16px; flex-wrap:wrap; margin-bottom:64px;
+    opacity:0; transform:translateY(14px);
+    animation:fadeUp .8s var(--ease) 1.08s forwards;
+  }
+  @keyframes fadeUp{ to{opacity:1; transform:translateY(0);} }
   .btn-lg{padding:15px 26px; font-size:14px;}
   .statstrip{
     display:grid; grid-template-columns:repeat(4, auto); gap:44px;
     border-top:1px solid var(--line); padding-top:28px; max-width:720px;
+    opacity:0; transform:translateY(14px);
+    animation:fadeUp .8s var(--ease) 1.2s forwards;
   }
   .statstrip .stat b{
     display:block; font-family:'IBM Plex Mono', monospace; font-size:26px; color:var(--gold); font-weight:500;
@@ -161,9 +262,11 @@
   .model-grid{display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:start;}
   .model-copy p{color:var(--ink-dim); margin-bottom:18px; font-size:16px;}
   .compare{border:1px solid var(--line-strong); border-radius:var(--radius); overflow:hidden;}
-  .compare-row{display:flex; justify-content:space-between; padding:22px 24px; border-bottom:1px solid var(--line); font-size:14.5px;}
+  .compare-row{display:flex; justify-content:space-between; padding:22px 24px; border-bottom:1px solid var(--line); font-size:14.5px; transition:background .25s ease;}
+  .compare-row:hover{background:rgba(239,234,217,0.025);}
   .compare-row:last-child{border-bottom:none;}
   .compare-row.head{background:rgba(239,234,217,0.03); font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted);}
+  .compare-row.head:hover{background:rgba(239,234,217,0.03);}
   .compare-row .col{flex:1;}
   .compare-row .col.mid{color:var(--muted); text-align:center;}
   .compare-row .col.right{color:var(--teal); text-align:right; font-weight:500;}
@@ -178,18 +281,27 @@
     grid-template-columns:1fr 1fr;
     gap:56px;
     align-items:center;
+    position:relative;
+    overflow:hidden;
+  }
+  .calc::before{
+    content:""; position:absolute; width:340px; height:340px; border-radius:50%;
+    background:radial-gradient(circle, rgba(53,163,142,0.10), transparent 70%);
+    top:-140px; right:-120px; pointer-events:none;
   }
   .calc-control label{
     display:block; font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:18px;
   }
-  .calc-value{font-family:'IBM Plex Mono', monospace; font-size:44px; color:var(--gold); margin-bottom:22px;}
+  .calc-value{font-family:'IBM Plex Mono', monospace; font-size:44px; color:var(--gold); margin-bottom:22px; transition:transform .15s ease;}
   .calc-value span{font-size:20px; color:var(--muted);}
   input[type="range"]{
     -webkit-appearance:none; width:100%; height:2px; background:var(--line-strong); border-radius:2px; outline:none;
   }
   input[type="range"]::-webkit-slider-thumb{
     -webkit-appearance:none; width:18px; height:18px; background:var(--gold); border-radius:50%; cursor:pointer; border:3px solid var(--bg-panel-2);
+    transition:transform .2s var(--ease), box-shadow .2s ease;
   }
+  input[type="range"]::-webkit-slider-thumb:hover{transform:scale(1.2); box-shadow:0 0 0 8px rgba(231,169,61,0.14);}
   input[type="range"]::-moz-range-thumb{
     width:18px; height:18px; background:var(--gold); border-radius:50%; cursor:pointer; border:3px solid var(--bg-panel-2);
   }
@@ -197,12 +309,12 @@
   .calc-output{display:flex; flex-direction:column; gap:0;}
   .co-row{display:flex; justify-content:space-between; align-items:baseline; padding:16px 0; border-bottom:1px solid var(--line);}
   .co-row .k{font-size:13.5px; color:var(--ink-dim);}
-  .co-row .v{font-family:'IBM Plex Mono', monospace; font-size:19px;}
+  .co-row .v{font-family:'IBM Plex Mono', monospace; font-size:19px; transition:color .2s ease;}
   .co-row.total .v{color:var(--teal); font-size:24px; font-weight:500;}
   .bars{display:flex; align-items:flex-end; gap:10px; height:70px; margin-top:20px;}
   .bar{flex:1; background:var(--line-strong); border-radius:2px 2px 0 0; position:relative;}
   .bar.grid-bar{background:rgba(239,234,217,0.18);}
-  .bar.solar-bar{background:var(--teal); transition:height .4s ease;}
+  .bar.solar-bar{background:var(--teal); transition:height .5s var(--ease);}
   .bar-label{position:absolute; bottom:-24px; left:0; right:0; text-align:center; font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--muted); letter-spacing:.06em; text-transform:uppercase;}
 
   /* ---------- Process ---------- */
@@ -210,24 +322,35 @@
   .proc-item{
     display:grid; grid-template-columns:90px 1fr; gap:32px;
     padding:34px 0; border-top:1px solid var(--line);
+    transition:padding-left .35s var(--ease), background .35s ease;
   }
+  .proc-item:hover{padding-left:14px; background:rgba(239,234,217,0.02);}
   .proc-item:last-child{border-bottom:1px solid var(--line);}
-  .proc-num{font-family:'IBM Plex Mono', monospace; color:var(--gold); font-size:15px; padding-top:3px;}
+  .proc-num{font-family:'IBM Plex Mono', monospace; color:var(--gold); font-size:15px; padding-top:3px; transition:transform .35s var(--ease);}
+  .proc-item:hover .proc-num{transform:translateX(4px);}
   .proc-body h4{font-size:19px; margin-bottom:8px;}
   .proc-body p{color:var(--ink-dim); font-size:15px; max-width:640px;}
 
   /* ---------- Sectors ---------- */
   .sector-grid{display:grid; grid-template-columns:repeat(4, 1fr); gap:1px; background:var(--line);}
-  .sector-card{background:var(--bg); padding:36px 28px; min-height:200px; display:flex; flex-direction:column; justify-content:space-between;}
-  .sector-card h4{font-size:18px; margin-bottom:10px;}
+  .sector-card{
+    background:var(--bg); padding:36px 28px; min-height:200px; display:flex; flex-direction:column; justify-content:space-between;
+    transition:transform .1s linear, background .35s ease;
+    transform-style:preserve-3d; will-change:transform;
+  }
+  .sector-card:hover{background:var(--bg-panel-2);}
+  .sector-card h4{font-size:18px; margin-bottom:10px; transition:color .3s ease;}
+  .sector-card:hover h4{color:var(--gold);}
   .sector-card p{font-size:13.5px; color:var(--muted);}
   .sector-tag{font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--teal); letter-spacing:.06em; text-transform:uppercase;}
 
   /* ---------- Advantage / competitor table ---------- */
   .adv-grid{display:grid; grid-template-columns:1.1fr 1fr; gap:64px; align-items:center;}
   .adv-list{display:flex; flex-direction:column; gap:26px;}
-  .adv-item{display:flex; gap:18px;}
-  .adv-item .mark{width:22px; height:22px; border:1px solid var(--teal); border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; color:var(--teal); font-size:12px; margin-top:2px;}
+  .adv-item{display:flex; gap:18px; transition:transform .3s var(--ease);}
+  .adv-item:hover{transform:translateX(6px);}
+  .adv-item .mark{width:22px; height:22px; border:1px solid var(--teal); border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; color:var(--teal); font-size:12px; margin-top:2px; transition:background .3s ease, color .3s ease;}
+  .adv-item:hover .mark{background:var(--teal); color:var(--bg);}
   .adv-item h4{font-size:16.5px; margin-bottom:6px;}
   .adv-item p{font-size:14.5px; color:var(--ink-dim);}
   table.ctable{width:100%; border-collapse:collapse; font-size:14px;}
@@ -237,12 +360,14 @@
   }
   table.ctable td{padding:16px 0; border-bottom:1px solid var(--line); vertical-align:top; color:var(--ink-dim);}
   table.ctable td:first-child{color:var(--ink); font-weight:500;}
+  table.ctable tr.us{position:relative;}
   table.ctable tr.us td{color:var(--gold);}
   table.ctable tr.us td:first-child{color:var(--gold); font-weight:600;}
 
   /* ---------- KPI / financials ---------- */
   .kpi-grid{display:grid; grid-template-columns:repeat(5, 1fr); gap:1px; background:var(--line); margin-bottom:70px;}
-  .kpi-card{background:var(--bg-panel); padding:32px 24px;}
+  .kpi-card{background:var(--bg-panel); padding:32px 24px; transition:background .3s ease, transform .1s linear;}
+  .kpi-card:hover{background:var(--bg-panel-2);}
   .kpi-card b{display:block; font-family:'IBM Plex Mono', monospace; font-size:30px; color:var(--gold); font-weight:500; margin-bottom:8px;}
   .kpi-card span{font-size:12.5px; color:var(--muted);}
   .chart-wrap{border:1px solid var(--line-strong); padding:44px; border-radius:var(--radius);}
@@ -251,20 +376,23 @@
   .chart-title span{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted);}
   .rev-chart{display:flex; align-items:flex-end; gap:60px; height:180px; padding:0 20px;}
   .rev-col{flex:1; display:flex; flex-direction:column; align-items:center; gap:12px; height:100%; justify-content:flex-end;}
-  .rev-col .fill{width:100%; max-width:64px; background:linear-gradient(180deg, var(--gold), var(--teal)); border-radius:2px 2px 0 0;}
+  .rev-col .fill{width:100%; max-width:64px; height:0%; background:linear-gradient(180deg, var(--gold), var(--teal)); border-radius:2px 2px 0 0; transition:height 1.1s var(--ease);}
   .rev-col .amt{font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--ink-dim);}
   .rev-col .yr{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--muted); letter-spacing:.06em;}
 
   /* ---------- Team ---------- */
   .team-grid{display:grid; grid-template-columns:repeat(5, 1fr); gap:1px; background:var(--line);}
-  .team-card{background:var(--bg); padding:30px 22px;}
+  .team-card{background:var(--bg); padding:30px 22px; transition:background .3s ease, transform .1s linear;}
+  .team-card:hover{background:var(--bg-panel-2);}
   .avatar{
     width:48px; height:48px; border-radius:50%;
     background:linear-gradient(135deg, var(--teal-dim), var(--gold-dim));
     display:flex; align-items:center; justify-content:center;
     font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:16px; color:var(--bg);
     margin-bottom:18px;
+    transition:transform .35s var(--ease);
   }
+  .team-card:hover .avatar{transform:scale(1.08) rotate(-4deg);}
   .team-card h4{font-size:15.5px; margin-bottom:4px;}
   .team-card p{font-size:12.5px; color:var(--gold); margin-bottom:12px; font-family:'IBM Plex Mono',monospace; letter-spacing:.02em;}
   .team-card .bio{font-size:13px; color:var(--muted); line-height:1.55;}
@@ -290,17 +418,21 @@
   .field input, .field select{
     width:100%; background:var(--bg-panel-2); border:1px solid var(--line-strong); border-radius:var(--radius);
     padding:13px 14px; color:var(--ink); font-family:'Inter',sans-serif; font-size:14.5px;
+    transition:border-color .25s ease, box-shadow .25s ease;
   }
-  .field input:focus, .field select:focus{outline:none; border-color:var(--gold);}
+  .field input:focus, .field select:focus{outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(231,169,61,0.12);}
   .field-row{display:grid; grid-template-columns:1fr 1fr; gap:18px;}
   .form-note{font-size:12px; color:var(--muted); margin-top:4px;}
   button.submit{
     margin-top:6px; cursor:pointer; font-family:'IBM Plex Mono',monospace; font-size:13.5px; font-weight:600;
     background:var(--gold); color:#0B120F; border:none; padding:15px 20px; border-radius:var(--radius);
-    transition:background .2s ease;
+    transition:background .2s ease, transform .2s var(--ease), box-shadow .3s ease;
+    position:relative; overflow:hidden;
   }
-  button.submit:hover{background:#f0ba57;}
-  .form-success{display:none; padding:16px; border:1px solid var(--teal); color:var(--teal); font-size:13.5px; border-radius:var(--radius); margin-top:6px;}
+  button.submit:hover{background:#f0ba57; box-shadow:0 10px 30px -12px rgba(231,169,61,0.55);}
+  button.submit:active{transform:scale(.98);}
+  .form-success{display:none; padding:16px; border:1px solid var(--teal); color:var(--teal); font-size:13.5px; border-radius:var(--radius); margin-top:6px; opacity:0; transform:translateY(-6px); transition:opacity .4s ease, transform .4s ease;}
+  .form-success.show{opacity:1; transform:translateY(0);}
 
   /* ---------- Footer ---------- */
   footer{padding:50px 0; border-bottom:none;}
@@ -309,8 +441,11 @@
   .foot-links{display:flex; gap:26px; font-size:12.5px; color:var(--muted);}
 
   /* ---------- Reveal on scroll ---------- */
-  .reveal{opacity:0; transform:translateY(22px); transition:opacity .7s ease, transform .7s ease;}
-  .reveal.in{opacity:1; transform:translateY(0);}
+  .reveal{opacity:0; transform:translateY(26px); filter:blur(6px); transition:opacity .8s var(--ease), transform .8s var(--ease), filter .8s var(--ease);}
+  .reveal.in{opacity:1; transform:translateY(0); filter:blur(0);}
+  @media (prefers-reduced-motion: reduce){
+    .reveal{transition:opacity .3s ease; transform:none; filter:none;}
+  }
 
   /* ---------- Responsive ---------- */
   @media (max-width:980px){
@@ -333,18 +468,28 @@
   }
 </style>
 </head>
-<body>
+<body class="lock">
+
+<div id="preloader">
+  <img class="pl-logo" src="data:image/png;base64,__LOGO_FULL__" alt="SolarSouq">
+  <div class="pl-bar"></div>
+  <div class="pl-label">Loading solar-as-a-service</div>
+</div>
+
+<div id="scrollProgress"></div>
+<div id="cursorDot"></div>
+<div id="cursorRing"></div>
 
 <header>
   <nav class="wrap">
-    <div class="logo"><span class="dot"></span>SolarSouq</div>
+    <a href="#" class="logo"><img src="data:image/png;base64,__LOGO_ICON__" alt="SolarSouq logo">SolarSouq</a>
     <div class="navlinks">
-      <a href="#model">Model</a>
-      <a href="#calculator">Savings</a>
-      <a href="#process">How it works</a>
-      <a href="#sectors">Sectors</a>
-      <a href="#numbers">Numbers</a>
-      <a href="#team">Team</a>
+      <a href="#model" data-nav>Model</a>
+      <a href="#calculator" data-nav>Savings</a>
+      <a href="#process" data-nav>How it works</a>
+      <a href="#sectors" data-nav>Sectors</a>
+      <a href="#numbers" data-nav>Numbers</a>
+      <a href="#team" data-nav>Team</a>
     </div>
     <div class="navcta">
       <a class="btn btn-gold" href="#contact">Get a free estimate</a>
@@ -355,6 +500,7 @@
 
 <!-- mobile menu -->
 <div id="mobileMenu" style="display:none; position:fixed; inset:0; z-index:99; background:#0B120F; padding:110px 32px 32px; flex-direction:column; gap:28px; font-family:'Space Grotesk',sans-serif; font-size:22px;">
+  <img src="data:image/png;base64,__LOGO_ICON__" alt="SolarSouq logo" style="width:36px; height:36px; margin-bottom:6px;">
   <a href="#model">Model</a>
   <a href="#calculator">Savings</a>
   <a href="#process">How it works</a>
@@ -367,19 +513,24 @@
 <!-- ================= HERO ================= -->
 <section class="hero" style="border-bottom:1px solid var(--line);">
   <div class="cellgrid" id="heroGrid"></div>
-  <div class="wrap hero-inner">
+  <div class="hero-spotlight" id="heroSpotlight"></div>
+  <div class="wrap hero-inner" id="heroInner">
     <div class="eyebrow">Rooftop solar-as-a-service · Oman</div>
-    <h1>Your roof already <br>gets sun. Now let it<br><span class="accent">pay your power bill.</span></h1>
+    <h1>
+      <span class="line"><span>Your roof already</span></span>
+      <span class="line"><span>gets sun. Now let it</span></span>
+      <span class="line"><span class="accent">pay your power bill.</span></span>
+    </h1>
     <p class="lead">SolarSouq designs, installs, owns and maintains rooftop solar for Omani SMEs — for one fixed monthly fee, lower than what you pay the grid today. No panels to buy. No capital outlay. No maintenance calls to make.</p>
     <div class="hero-ctas">
       <a href="#calculator" class="btn btn-gold btn-lg">See your estimated savings</a>
       <a href="#model" class="btn btn-ghost btn-lg">How the model works</a>
     </div>
     <div class="statstrip">
-      <div class="stat"><b>OMR 0</b><span>Upfront cost to you</span></div>
-      <div class="stat"><b>~25%</b><span>Avg. cost reduction</span></div>
-      <div class="stat"><b>&lt;24h</b><span>Maintenance response</span></div>
-      <div class="stat"><b>5 MW</b><span>5-year capacity target</span></div>
+      <div class="stat"><b data-count data-prefix="OMR " data-to="0">OMR 0</b><span>Upfront cost to you</span></div>
+      <div class="stat"><b data-count data-prefix="~" data-suffix="%" data-to="25">~25%</b><span>Avg. cost reduction</span></div>
+      <div class="stat"><b data-count data-prefix="&lt;" data-suffix="h" data-to="24">&lt;24h</b><span>Maintenance response</span></div>
+      <div class="stat"><b data-count data-suffix=" MW" data-to="5" data-decimals="0">5 MW</b><span>5-year capacity target</span></div>
     </div>
   </div>
 </section>
@@ -445,32 +596,32 @@
       <div class="eyebrow">End-to-end process</div>
       <h2>From first call to monitored, maintained power — seven steps.</h2>
     </div>
-    <div class="process-list reveal">
-      <div class="proc-item">
+    <div class="process-list">
+      <div class="proc-item reveal">
         <div class="proc-num">01</div>
         <div class="proc-body"><h4>Customer identification</h4><p>We assess your energy use, operating hours and available roof space, and walk you through how the service works.</p></div>
       </div>
-      <div class="proc-item">
+      <div class="proc-item reveal">
         <div class="proc-num">02</div>
         <div class="proc-body"><h4>Site survey</h4><p>An engineer assesses roof area, structure, shading and electrical setup, and reviews your bills to size the system and estimate savings.</p></div>
       </div>
-      <div class="proc-item">
+      <div class="proc-item reveal">
         <div class="proc-num">03</div>
         <div class="proc-body"><h4>Design & financial offer</h4><p>We size the PV array and inverter and prepare a commercial proposal with projected savings, service terms and your final monthly fee.</p></div>
       </div>
-      <div class="proc-item">
+      <div class="proc-item reveal">
         <div class="proc-num">04</div>
         <div class="proc-body"><h4>Contract & approvals</h4><p>A formal service contract covers ownership, site access, maintenance, insurance and duration, alongside required technical approvals.</p></div>
       </div>
-      <div class="proc-item">
+      <div class="proc-item reveal">
         <div class="proc-num">05</div>
         <div class="proc-body"><h4>Procurement</h4><p>Equipment is sourced from qualified suppliers chosen for quality, warranty and support, with a backup supplier held to reduce shortage risk.</p></div>
       </div>
-      <div class="proc-item">
+      <div class="proc-item reveal">
         <div class="proc-num">06</div>
         <div class="proc-body"><h4>Installation & testing</h4><p>Our technicians install modules, inverter, mounting and protection devices, then test and commission for safety and remote monitoring.</p></div>
       </div>
-      <div class="proc-item">
+      <div class="proc-item reveal">
         <div class="proc-num">07</div>
         <div class="proc-body"><h4>Monitoring & maintenance</h4><p>We track system output remotely, run preventive maintenance, and send monthly reports on availability, output and emissions avoided.</p></div>
       </div>
@@ -487,29 +638,29 @@
       <p>Operating from Muscat, targeting energy-intensive SMEs across Oman's key industrial and free-zone clusters.</p>
     </div>
   </div>
-  <div class="sector-grid reveal">
-    <div class="sector-card">
+  <div class="sector-grid">
+    <div class="sector-card reveal tilt-card">
       <div><span class="sector-tag">Sector</span><h4>Manufacturing</h4><p>High continuous load, long operating hours, strong rooftop area-to-consumption ratio.</p></div>
     </div>
-    <div class="sector-card">
+    <div class="sector-card reveal tilt-card">
       <div><span class="sector-tag">Sector</span><h4>Logistics</h4><p>Warehousing and distribution facilities with large flat roofs suited to array sizing.</p></div>
     </div>
-    <div class="sector-card">
+    <div class="sector-card reveal tilt-card">
       <div><span class="sector-tag">Sector</span><h4>Cold storage</h4><p>Refrigeration-driven demand makes daytime solar generation especially high-value.</p></div>
     </div>
-    <div class="sector-card">
+    <div class="sector-card reveal tilt-card">
       <div><span class="sector-tag">Sector</span><h4>Light industry</h4><p>Workshops and processing SMEs looking to convert a fixed cost into a lower, predictable one.</p></div>
     </div>
-    <div class="sector-card">
+    <div class="sector-card reveal tilt-card">
       <div><span class="sector-tag">Zone</span><h4>Rusayl</h4><p>Home base — Muscat's principal industrial estate.</p></div>
     </div>
-    <div class="sector-card">
+    <div class="sector-card reveal tilt-card">
       <div><span class="sector-tag">Zone</span><h4>Sohar Freezone</h4><p>Priority Year 1–2 expansion cluster.</p></div>
     </div>
-    <div class="sector-card">
+    <div class="sector-card reveal tilt-card">
       <div><span class="sector-tag">Zone</span><h4>Salalah Freezone</h4><p>Five-year expansion target alongside Sohar.</p></div>
     </div>
-    <div class="sector-card">
+    <div class="sector-card reveal tilt-card">
       <div><span class="sector-tag">Zone</span><h4>Duqm Freezone</h4><p>Longer-term target as SolarSouq's footprint grows south.</p></div>
     </div>
   </div>
@@ -549,19 +700,19 @@
       <div class="eyebrow">The numbers</div>
       <h2>Year 1 targets and the growth curve behind them.</h2>
     </div>
-    <div class="kpi-grid reveal">
-      <div class="kpi-card"><b>40</b><span>SME contracts, Year 1</span></div>
-      <div class="kpi-card"><b>OMR 48k</b><span>Year 1 revenue target</span></div>
-      <div class="kpi-card"><b>24%</b><span>Projected ROI</span></div>
-      <div class="kpi-card"><b>3.2 yrs</b><span>Estimated payback period</span></div>
-      <div class="kpi-card"><b>&gt;90%</b><span>Client retention by Year 2</span></div>
+    <div class="kpi-grid">
+      <div class="kpi-card reveal"><b data-count data-to="40">40</b><span>SME contracts, Year 1</span></div>
+      <div class="kpi-card reveal"><b data-count data-prefix="OMR " data-to="48" data-suffix="k">OMR 48k</b><span>Year 1 revenue target</span></div>
+      <div class="kpi-card reveal"><b data-count data-to="24" data-suffix="%">24%</b><span>Projected ROI</span></div>
+      <div class="kpi-card reveal"><b data-count data-to="3.2" data-decimals="1" data-suffix=" yrs">3.2 yrs</b><span>Estimated payback period</span></div>
+      <div class="kpi-card reveal"><b data-count data-prefix="&gt;" data-to="90" data-suffix="%">&gt;90%</b><span>Client retention by Year 2</span></div>
     </div>
-    <div class="chart-wrap reveal">
+    <div class="chart-wrap reveal" id="chartWrap">
       <div class="chart-title"><h4>Projected revenue growth</h4><span class="mono">OMR, Years 1–3</span></div>
       <div class="rev-chart">
-        <div class="rev-col"><span class="amt mono">48,000</span><div class="fill" style="height:36%;"></div><span class="yr">YEAR 1</span></div>
-        <div class="rev-col"><span class="amt mono">84,000</span><div class="fill" style="height:64%;"></div><span class="yr">YEAR 2</span></div>
-        <div class="rev-col"><span class="amt mono">132,000</span><div class="fill" style="height:100%;"></div><span class="yr">YEAR 3</span></div>
+        <div class="rev-col"><span class="amt mono">48,000</span><div class="fill" data-h="36"></div><span class="yr">YEAR 1</span></div>
+        <div class="rev-col"><span class="amt mono">84,000</span><div class="fill" data-h="64"></div><span class="yr">YEAR 2</span></div>
+        <div class="rev-col"><span class="amt mono">132,000</span><div class="fill" data-h="100"></div><span class="yr">YEAR 3</span></div>
       </div>
     </div>
   </div>
@@ -576,12 +727,12 @@
       <p>SolarSouq was developed by a founding team from Middle East College, each leading a distinct part of the venture's business plan.</p>
     </div>
   </div>
-  <div class="team-grid reveal">
-    <div class="team-card"><div class="avatar">EQ</div><h4>Elyas Al-Quwatie</h4><p>Founder &amp; Vision</p><p class="bio">Executive summary, vision, mission and competitive positioning.</p></div>
-    <div class="team-card"><div class="avatar">HA</div><h4>Humaid Al-Amri</h4><p>Marketing Lead</p><p class="bio">Marketing plan, 4Ps and go-to-market strategy.</p></div>
-    <div class="team-card"><div class="avatar">AD</div><h4>Adam Al-Darai</h4><p>Strategy</p><p class="bio">Business goals, objectives and SWOT analysis.</p></div>
-    <div class="team-card"><div class="avatar">AK</div><h4>Abdullah Al-Khamisani</h4><p>Finance Lead</p><p class="bio">Financial projections — income, balance sheet, cash flow.</p></div>
-    <div class="team-card"><div class="avatar">WM</div><h4>Wahb Al-Mahrezi</h4><p>Operations</p><p class="bio">Operations plan, HR structure and organisational design.</p></div>
+  <div class="team-grid">
+    <div class="team-card reveal"><div class="avatar">EQ</div><h4>Elyas Al-Quwatie</h4><p>Founder &amp; Vision</p><p class="bio">Executive summary, vision, mission and competitive positioning.</p></div>
+    <div class="team-card reveal"><div class="avatar">HA</div><h4>Humaid Al-Amri</h4><p>Marketing Lead</p><p class="bio">Marketing plan, 4Ps and go-to-market strategy.</p></div>
+    <div class="team-card reveal"><div class="avatar">AD</div><h4>Adam Al-Darai</h4><p>Strategy</p><p class="bio">Business goals, objectives and SWOT analysis.</p></div>
+    <div class="team-card reveal"><div class="avatar">AK</div><h4>Abdullah Al-Khamisani</h4><p>Finance Lead</p><p class="bio">Financial projections — income, balance sheet, cash flow.</p></div>
+    <div class="team-card reveal"><div class="avatar">WM</div><h4>Wahb Al-Mahrezi</h4><p>Operations</p><p class="bio">Operations plan, HR structure and organisational design.</p></div>
   </div>
 </section>
 
@@ -639,14 +790,28 @@
 
 <footer>
   <div class="wrap foot-row">
-    <div class="logo" style="font-size:15px;"><span class="dot" style="width:7px;height:7px;"></span>SolarSouq</div>
+    <div class="logo" style="font-size:15px;"><img src="data:image/png;base64,__LOGO_ICON__" alt="SolarSouq logo" style="width:22px;height:22px;">SolarSouq</div>
     <p>© 2027 SolarSouq · Rusayl, Muscat, Oman · Solar-as-a-service for Omani SMEs</p>
     <div class="foot-links"><span>Academic project · MEC ELCT20002.2</span></div>
   </div>
 </footer>
 
 <script>
-  // Mobile menu
+  // ---------- Preloader ----------
+  window.addEventListener('load', () => {
+    const pl = document.getElementById('preloader');
+    setTimeout(() => {
+      pl.classList.add('hide');
+      document.body.classList.remove('lock');
+    }, 1350);
+  });
+  // Safety net in case load event is delayed
+  setTimeout(() => {
+    document.getElementById('preloader').classList.add('hide');
+    document.body.classList.remove('lock');
+  }, 3200);
+
+  // ---------- Mobile menu ----------
   const menuToggle = document.getElementById('menuToggle');
   const mobileMenu = document.getElementById('mobileMenu');
   menuToggle.addEventListener('click', () => {
@@ -655,7 +820,7 @@
   });
   mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.style.display = 'none'));
 
-  // Hero panel-grid: build cells and randomly light a subset
+  // ---------- Hero panel-grid ----------
   const heroGrid = document.getElementById('heroGrid');
   const COLS = 24, ROWS = 10;
   for (let i = 0; i < COLS * ROWS; i++) {
@@ -667,7 +832,28 @@
     heroGrid.appendChild(cell);
   }
 
-  // Savings calculator
+  // ---------- Hero mouse parallax + spotlight ----------
+  const heroSection = document.querySelector('.hero');
+  const heroInner = document.getElementById('heroInner');
+  const heroSpotlight = document.getElementById('heroSpotlight');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (heroSection && !reduceMotion) {
+    heroSection.addEventListener('mousemove', (e) => {
+      const r = heroSection.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      heroSpotlight.style.setProperty('--mx', (px * 100) + '%');
+      heroSpotlight.style.setProperty('--my', (py * 100) + '%');
+      heroGrid.style.transform = `translate(${(px - 0.5) * -14}px, ${(py - 0.5) * -14}px)`;
+      heroInner.style.transform = `translate(${(px - 0.5) * -6}px, ${(py - 0.5) * -6}px)`;
+    });
+    heroSection.addEventListener('mouseleave', () => {
+      heroGrid.style.transform = 'translate(0,0)';
+      heroInner.style.transform = 'translate(0,0)';
+    });
+  }
+
+  // ---------- Savings calculator ----------
   const billRange = document.getElementById('billRange');
   const billOut = document.getElementById('billOut');
   const outGrid = document.getElementById('outGrid');
@@ -693,16 +879,27 @@
   billRange.addEventListener('input', updateCalc);
   updateCalc();
 
-  // Lead form demo submit
+  // ---------- Lead form demo submit ----------
   const leadForm = document.getElementById('leadForm');
   const formSuccess = document.getElementById('formSuccess');
   leadForm.addEventListener('submit', (e) => {
     e.preventDefault();
+    formSuccess.classList.add('show');
     formSuccess.style.display = 'block';
+    requestAnimationFrame(() => formSuccess.classList.add('show'));
     leadForm.querySelector('button').textContent = 'Request received ✓';
   });
 
-  // Scroll reveal
+  // ---------- Stagger delays for grouped reveal cards ----------
+  ['.sector-grid', '.kpi-grid', '.team-grid', '.process-list'].forEach(sel => {
+    const parent = document.querySelector(sel);
+    if (!parent) return;
+    parent.querySelectorAll(':scope > .reveal').forEach((el, i) => {
+      el.style.transitionDelay = (i * 70) + 'ms';
+    });
+  });
+
+  // ---------- Scroll reveal ----------
   const revealEls = document.querySelectorAll('.reveal');
   const io = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
@@ -711,11 +908,123 @@
   }, { threshold: 0.12 });
   revealEls.forEach(el => io.observe(el));
 
-  // Nav background on scroll (subtle)
+  // ---------- Chart bars grow-in ----------
+  const chartWrap = document.getElementById('chartWrap');
+  if (chartWrap) {
+    const fills = chartWrap.querySelectorAll('.fill');
+    const chartIO = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          fills.forEach((f, i) => {
+            setTimeout(() => { f.style.height = f.dataset.h + '%'; }, i * 140);
+          });
+          chartIO.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.3 });
+    chartIO.observe(chartWrap);
+  }
+
+  // ---------- Count-up numbers ----------
+  function easeOutExpo(t){ return t === 1 ? 1 : 1 - Math.pow(2, -10 * t); }
+  function animateCount(el){
+    const to = parseFloat(el.dataset.to);
+    const decimals = parseInt(el.dataset.decimals || '0', 10);
+    const prefix = el.dataset.prefix || '';
+    const suffix = el.dataset.suffix || '';
+    const duration = 1400;
+    const start = performance.now();
+    function frame(now){
+      const p = Math.min((now - start) / duration, 1);
+      const val = to * easeOutExpo(p);
+      el.textContent = prefix + val.toFixed(decimals) + suffix;
+      if (p < 1) requestAnimationFrame(frame);
+      else el.textContent = prefix + to.toFixed(decimals) + suffix;
+    }
+    requestAnimationFrame(frame);
+  }
+  const countEls = document.querySelectorAll('[data-count]');
+  if (reduceMotion) {
+    countEls.forEach(el => { el.textContent = (el.dataset.prefix||'') + parseFloat(el.dataset.to).toFixed(parseInt(el.dataset.decimals||'0',10)) + (el.dataset.suffix||''); });
+  } else {
+    const countIO = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) { animateCount(entry.target); countIO.unobserve(entry.target); }
+      });
+    }, { threshold: 0.6 });
+    countEls.forEach(el => countIO.observe(el));
+  }
+
+  // ---------- Card tilt ----------
+  if (!reduceMotion && window.matchMedia('(hover:hover)').matches) {
+    document.querySelectorAll('.tilt-card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = `perspective(600px) rotateX(${(-py * 6).toFixed(2)}deg) rotateY(${(px * 6).toFixed(2)}deg) translateZ(2px)`;
+      });
+      card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+    });
+  }
+
+  // ---------- Magnetic buttons ----------
+  if (!reduceMotion && window.matchMedia('(hover:hover)').matches) {
+    document.querySelectorAll('.btn').forEach(btn => {
+      btn.addEventListener('mousemove', (e) => {
+        const r = btn.getBoundingClientRect();
+        const mx = (e.clientX - r.left - r.width / 2) * 0.28;
+        const my = (e.clientY - r.top - r.height / 2) * 0.5;
+        btn.style.transform = `translate(${mx}px, ${my}px)`;
+      });
+      btn.addEventListener('mouseleave', () => { btn.style.transform = ''; });
+    });
+  }
+
+  // ---------- Custom cursor ----------
+  const cursorDot = document.getElementById('cursorDot');
+  const cursorRing = document.getElementById('cursorRing');
+  if (window.matchMedia('(hover:hover)').matches) {
+    let ringX = 0, ringY = 0, mx = 0, my = 0;
+    document.addEventListener('mousemove', (e) => {
+      mx = e.clientX; my = e.clientY;
+      cursorDot.style.opacity = 1; cursorRing.style.opacity = 1;
+      cursorDot.style.left = mx + 'px'; cursorDot.style.top = my + 'px';
+    });
+    function loop(){
+      ringX += (mx - ringX) * 0.18;
+      ringY += (my - ringY) * 0.18;
+      cursorRing.style.left = ringX + 'px';
+      cursorRing.style.top = ringY + 'px';
+      requestAnimationFrame(loop);
+    }
+    loop();
+    document.querySelectorAll('a, button, input[type="range"], .tilt-card').forEach(el => {
+      el.addEventListener('mouseenter', () => cursorRing.classList.add('active'));
+      el.addEventListener('mouseleave', () => cursorRing.classList.remove('active'));
+    });
+  }
+
+  // ---------- Scroll progress + nav background + active link ----------
   const header = document.querySelector('header');
-  window.addEventListener('scroll', () => {
+  const progress = document.getElementById('scrollProgress');
+  const navLinks = document.querySelectorAll('[data-nav]');
+  const sections = Array.from(navLinks).map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+
+  function onScroll(){
     header.style.borderBottomColor = window.scrollY > 30 ? 'var(--line-strong)' : 'var(--line)';
-  });
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    progress.style.width = h > 0 ? ((window.scrollY / h) * 100) + '%' : '0%';
+
+    let currentIndex = -1;
+    sections.forEach((sec, i) => {
+      const r = sec.getBoundingClientRect();
+      if (r.top <= 140 && r.bottom > 140) currentIndex = i;
+    });
+    navLinks.forEach((a, i) => a.classList.toggle('active', i === currentIndex));
+  }
+  window.addEventListener('scroll', onScroll);
+  onScroll();
 </script>
 
 </body>
